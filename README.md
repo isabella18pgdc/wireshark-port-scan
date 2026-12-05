@@ -1,10 +1,10 @@
-# Análise de tráfego e detecção de port scan
+<div align="center">
 
-![Wireshark](https://img.shields.io/badge/Wireshark-4.6.9-1679A7?logo=wireshark&logoColor=white)
-![Nmap](https://img.shields.io/badge/Nmap-7.98-4682B4)
-![Ubuntu Server](https://img.shields.io/badge/Ubuntu_Server-26.04_LTS-E95420?logo=ubuntu&logoColor=white)
-![OPNsense](https://img.shields.io/badge/OPNsense-26.7-D94F2A)
-![VirtualBox](https://img.shields.io/badge/VirtualBox-183A61?logo=virtualbox&logoColor=white)
+<img src="assets/banner.png" alt="wireshark-port-scan" width="100%">
+
+![Wireshark](https://img.shields.io/badge/Wireshark-4A3F4B?style=for-the-badge&labelColor=16131F&logo=wireshark&logoColor=F0D9E4) ![nmap](https://img.shields.io/badge/nmap-4A3F4B?style=for-the-badge&labelColor=16131F&logoColor=F0D9E4) ![Ubuntu Server](https://img.shields.io/badge/Ubuntu_Server-4A3F4B?style=for-the-badge&labelColor=16131F&logo=ubuntu&logoColor=F0D9E4) ![OPNsense](https://img.shields.io/badge/OPNsense-4A3F4B?style=for-the-badge&labelColor=16131F&logo=opnsense&logoColor=F0D9E4) ![VirtualBox](https://img.shields.io/badge/VirtualBox-4A3F4B?style=for-the-badge&labelColor=16131F&logo=virtualbox&logoColor=F0D9E4)
+
+</div>
 
 ## Sobre o projeto
 
@@ -41,6 +41,16 @@ graph LR
     WIN -- host-only --> LAN
     OPT1 -- LAB-LAN --> UB
     WAN -- internet --> INT((Internet))
+
+    classDef host fill:#2A2330,stroke:#C1A0AC,color:#F0D9E4
+    classDef fw fill:#4A3F4B,stroke:#F0D9E4,color:#F0D9E4
+    classDef server fill:#2A2330,stroke:#F0D9E4,color:#F0D9E4
+    classDef net fill:#806C79,stroke:#F0D9E4,color:#16131F
+    class WIN host
+    class LAN,OPT1,WAN fw
+    class UB server
+    class INT net
+    style FW fill:#16131F,stroke:#C1A0AC,color:#F0D9E4
 ```
 
 | Máquina | Interface | IP | Rede |
@@ -77,46 +87,6 @@ graph LR
 - Documenta, com prints, a diferença entre o handshake TCP normal e o padrão half-open de um SYN scan.
 - Mostra onde o conteúdo de uma conexão fica visível em texto claro (DNS, HTTP, SNI do TLS) e onde fica cifrado (payload do HTTPS).
 
-## Como reproduzir
-
-Pré-requisitos: as três VMs da topologia já configuradas no VirtualBox (Windows, OPNsense, Ubuntu Server), com a Ubuntu acessível por SSH a partir do Windows.
-
-1. No Windows, criar a rota temporária para alcançar a LAB-LAN sem quebrar o isolamento das redes:
-   ```
-   route add 10.10.10.0 mask 255.255.255.0 192.168.56.10
-   ```
-2. Confirmar que o tráfego passa pelo firewall:
-   ```
-   ping 10.10.10.50
-   ```
-   (o TTL=63 na resposta mostra o salto pelo OPNsense)
-3. Acessar a Ubuntu por SSH:
-   ```
-   ssh isabella@10.10.10.50
-   ```
-4. Iniciar a captura da navegação normal:
-   ```
-   sudo tcpdump -i enp0s3 -Z isabella -w ~/captura-normal.pcap 'not (host 192.168.56.1 and port 22)'
-   ```
-5. Em outra sessão, gerar o tráfego:
-   ```
-   ping -c 4 8.8.8.8
-   dig @1.1.1.1 example.com
-   curl http://example.com
-   curl -s https://example.com -o /dev/null
-   ```
-   e parar a captura.
-6. Repetir a captura, agora gerando o scan:
-   ```
-   sudo tcpdump -i enp0s3 -Z isabella -w ~/captura-scan.pcap 'not (host 192.168.56.1 and port 22)'
-   sudo nmap -sS 10.10.10.1
-   ```
-7. Copiar as duas capturas pro Windows:
-   ```
-   scp isabella@10.10.10.50:~/captura-*.pcap .
-   ```
-8. Abrir os `.pcap` no Wireshark e aplicar os filtros descritos em [`guia-de-filtros.md`](guia-de-filtros.md).
-
 ## O que aprendi
 
 - Precisei da rota temporária no Windows porque o host-only e a LAB-LAN são redes separadas pelo firewall; o TTL=63 (em vez de 64) foi a prova visual de que o tráfego realmente passou por um salto a mais, o OPNsense.
@@ -129,4 +99,4 @@ O próximo projeto da sequência é detectar esse mesmo SYN scan automaticamente
 
 ## Autora
 
-Feito por **Isabella Pinheiro Galuski da Cruz** · [LinkedIn](https://www.linkedin.com/in/isabella-pinheiro-7b8b572b8)
+Feito por **Isabella Pinheiro Galuski da Cruz** · [LinkedIn](https://www.linkedin.com/in/isabella-pinheiro-cruz/)
